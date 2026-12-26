@@ -78,6 +78,25 @@ def test_url() -> None:
     assert url.replace(username="u") == URL("//u@/path?a=1")
 
 
+@pytest.mark.parametrize("port", [65536, 99999, -1, "65536", "abc", "８０", 3.5, True])
+def test_url_replace_invalid_port(port: object) -> None:
+    url = URL("https://example.org/path")
+    with pytest.raises(ValueError, match="Port out of range 0-65535"):
+        url.replace(port=port)
+
+
+@pytest.mark.parametrize("port", [0, 80, 65535, "8080", "0080"])
+def test_url_replace_valid_port(port: int | str) -> None:
+    url = URL("https://example.org/path").replace(port=port)
+    assert str(url) == f"https://example.org:{port}/path"
+    assert url.port == int(port)
+
+
+def test_url_from_components_invalid_port() -> None:
+    with pytest.raises(ValueError, match="Port out of range 0-65535"):
+        URL(scheme="https", hostname="example.org", port=65536)
+
+
 def test_url_query_params() -> None:
     u = URL("https://example.org/path/?page=3")
     assert u.query == "page=3"

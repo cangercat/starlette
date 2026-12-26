@@ -140,6 +140,9 @@ class URL:
 
             netloc = hostname
             if port is not None:
+                port = str(port)
+                if not port.isascii() or not port.isdigit() or int(port) > 65535:
+                    raise ValueError(f"Port out of range 0-65535: {port!r}")
                 netloc += f":{port}"
             if username is not None:
                 userpass = username
